@@ -1,0 +1,22 @@
+{
+  "name": "sweety-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + PostgreSQL API server for Sweety blood glucose tracker",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node src/db/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "zod": "^3.24.2"
+  }
+}
