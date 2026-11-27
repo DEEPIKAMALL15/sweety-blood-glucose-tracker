@@ -8,7 +8,10 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const { Pool } = pg;
 
-const connectionString = process.env.DATABASE_URL || '';
+const connectionString =
+  (process.env.NODE_ENV === 'test' && process.env.TEST_DATABASE_URL) ||
+  process.env.DATABASE_URL ||
+  '';
 const isLocalDb =
   !connectionString ||
   connectionString.includes('localhost') ||
