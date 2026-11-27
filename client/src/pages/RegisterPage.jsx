@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthFormLayout from '../components/AuthFormLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -10,6 +11,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -65,14 +67,14 @@ export default function RegisterPage() {
 
   return (
     <AuthFormLayout
-      title="Create account"
-      subtitle="Start tracking your daily blood glucose readings."
+      title="Create your account"
+      subtitle="Start logging your daily blood glucose readings."
       footer={
         <>
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-700"
+            className="font-semibold text-neutral-900 underline underline-offset-4 hover:text-neutral-700"
           >
             Sign in
           </Link>
@@ -82,7 +84,7 @@ export default function RegisterPage() {
       {serverError && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-800"
         >
           {serverError}
         </div>
@@ -103,7 +105,7 @@ export default function RegisterPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Alex Morgan"
-            className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+            className="mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
           />
           {fieldErrors.name && (
             <p className="mt-1 text-xs text-rose-700">{fieldErrors.name}</p>
@@ -115,7 +117,7 @@ export default function RegisterPage() {
             htmlFor="register-email"
             className="block text-sm font-medium text-neutral-800"
           >
-            Email
+            Email address
           </label>
           <input
             id="register-email"
@@ -124,7 +126,7 @@ export default function RegisterPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+            className="mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
           />
           {fieldErrors.email && (
             <p className="mt-1 text-xs text-rose-700">{fieldErrors.email}</p>
@@ -138,15 +140,29 @@ export default function RegisterPage() {
           >
             Password
           </label>
-          <input
-            id="register-password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
-            className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-          />
+          <div className="relative mt-1.5">
+            <input
+              id="register-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 6 characters"
+              className="block w-full rounded-xl border border-stone-300 bg-white pl-3.5 pr-10 py-2.5 text-sm text-neutral-900 placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-neutral-800 cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Eye className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {fieldErrors.password && (
             <p className="mt-1 text-xs text-rose-700">{fieldErrors.password}</p>
           )}
@@ -155,7 +171,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
+          className="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
         >
           {submitting ? 'Creating account…' : 'Create account'}
         </button>

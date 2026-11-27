@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Coffee, Moon, Sun, Sunrise, X } from 'lucide-react';
 import { readingsApi } from '../api/client.js';
 import { getTodayDateString } from '../utils/date.js';
 
@@ -9,6 +9,13 @@ export const READING_SLOTS = [
   'After lunch',
   'After dinner',
 ];
+
+const SLOT_ICONS = {
+  'Morning (fasting)': Sunrise,
+  'After breakfast': Coffee,
+  'After lunch': Sun,
+  'After dinner': Moon,
+};
 
 function getDefaultSlot(existingReadings) {
   const used = new Set(existingReadings.map((r) => r.slot));
@@ -129,6 +136,12 @@ export default function ReadingModal({
 
   if (!isOpen) return null;
 
+  const loggedSlots = new Set(
+    (dateReadings || [])
+      .filter((r) => r.id !== editingReading?.id)
+      .map((r) => r.slot)
+  );
+
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMessage('');
@@ -173,7 +186,7 @@ export default function ReadingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/45 backdrop-blur-xs px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reading-modal-title"
@@ -183,20 +196,25 @@ export default function ReadingModal({
         }
       }}
     >
-      <div className="w-full max-w-md rounded-xl bg-white border border-stone-200 p-6">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-xl p-6">
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-stone-100">
-          <h2
-            id="reading-modal-title"
-            className="text-base font-semibold text-neutral-900"
-          >
-            {isEditing ? 'Edit Glucose Reading' : 'Add Glucose Reading'}
-          </h2>
+          <div>
+            <h2
+              id="reading-modal-title"
+              className="text-base font-semibold text-neutral-900"
+            >
+              {isEditing ? 'Edit Glucose Reading' : 'Log Glucose Reading'}
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Record a reading between 40 and 600 mg/dl.
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
-            className="rounded-md p-1 text-stone-500 hover:bg-stone-100 hover:text-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 cursor-pointer"
+            className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-neutral-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -206,7 +224,7 @@ export default function ReadingModal({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-800"
+              className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-800"
             >
               {errorMessage}
             </div>
@@ -224,29 +242,63 @@ export default function ReadingModal({
               type="date"
               value={readingDate}
               onChange={(e) => setReadingDate(e.target.value)}
-              className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 tabular-nums focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+              className="mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 tabular-nums focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="reading-slot-select"
-              className="block text-sm font-medium text-neutral-800"
-            >
+            <span className="block text-sm font-medium text-neutral-800">
               Time Slot
-            </label>
-            <select
-              id="reading-slot-select"
-              value={slot}
-              onChange={(e) => setSlot(e.target.value)}
-              className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Time Slot"
+              className="mt-1.5 grid grid-cols-2 gap-2"
             >
-              {READING_SLOTS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              {READING_SLOTS.map((option) => {
+                const Icon = SLOT_ICONS[option] || Sun;
+                const isSelected = slot === option;
+                const isAlreadyLogged = loggedSlots.has(option);
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => setSlot(option)}
+                    className={`rounded-xl border px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 cursor-pointer ${
+                      isSelected
+                        ? 'border-neutral-900 bg-neutral-900 text-white'
+                        : 'border-stone-200 bg-[#FAF8F5] text-neutral-800 hover:border-stone-300 hover:bg-stone-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <Icon
+                        className={`w-3.5 h-3.5 ${
+                          isSelected ? 'text-rose-300' : 'text-stone-500'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {isAlreadyLogged && (
+                        <span
+                          className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+                            isSelected
+                              ? 'bg-white/15 text-stone-200'
+                              : 'bg-stone-200/80 text-stone-600'
+                          }`}
+                        >
+                          Logged
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-xs font-medium leading-tight">
+                      {option}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
@@ -254,21 +306,23 @@ export default function ReadingModal({
               htmlFor="reading-value-input"
               className="block text-sm font-medium text-neutral-800"
             >
-              Glucose Value (mg/dl)
+              Glucose Value
             </label>
-            <input
-              id="reading-value-input"
-              type="number"
-              step="any"
-              inputMode="numeric"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="e.g. 115"
-              className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-neutral-900 tabular-nums placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-            />
-            <p className="mt-1 text-xs text-stone-500">
-              Enter a whole number between 40 and 600 mg/dl.
-            </p>
+            <div className="relative mt-1.5">
+              <input
+                id="reading-value-input"
+                type="number"
+                step="any"
+                inputMode="numeric"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder="e.g. 115"
+                className="block w-full rounded-xl border border-stone-300 bg-white pl-3.5 pr-16 py-2.5 text-sm font-medium text-neutral-900 tabular-nums placeholder:font-normal placeholder:text-stone-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
+              />
+              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-stone-500">
+                mg/dl
+              </span>
+            </div>
           </div>
 
           <div className="pt-2 flex items-center justify-end gap-2.5">
@@ -276,14 +330,14 @@ export default function ReadingModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 cursor-pointer"
+              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-stone-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
+              className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
             >
               {submitting
                 ? 'Saving…'

@@ -1,7 +1,7 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
@@ -32,20 +32,49 @@ function formatShortAxisDate(dateStr) {
   return `${day} ${SHORT_MONTHS[month - 1]}`;
 }
 
+function getDotColor(value) {
+  if (value < 70 || value > 180) return '#E11D48';
+  if (value > 140) return '#D97706';
+  return '#047857';
+}
+
+function CustomDot({ cx, cy, payload }) {
+  if (cx === undefined || cy === undefined || !payload) return null;
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={3.5}
+      fill={getDotColor(payload.value)}
+      stroke="#FFFFFF"
+      strokeWidth={1.5}
+    />
+  );
+}
+
 function CustomTooltip({ active, payload }) {
   if (!active || !payload || payload.length === 0) return null;
 
   const point = payload[0].payload;
+  const dotColor = getDotColor(point.value);
+
   return (
-    <div className="rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-xs shadow-sm">
+    <div className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs shadow-md">
       <p className="font-semibold text-neutral-900 tabular-nums">
         {formatDisplayDate(point.reading_date)}
       </p>
       <p className="mt-0.5 text-stone-600">{point.slot}</p>
-      <p className="mt-1 text-sm font-semibold text-neutral-900 tabular-nums">
-        {point.value}{' '}
-        <span className="text-xs font-normal text-stone-500">mg/dl</span>
-      </p>
+      <div className="mt-1.5 flex items-center gap-1.5">
+        <span
+          className="w-2 h-2 rounded-full"
+          style={{ backgroundColor: dotColor }}
+          aria-hidden="true"
+        />
+        <span className="text-sm font-bold text-neutral-900 tabular-nums">
+          {point.value}{' '}
+          <span className="text-xs font-normal text-stone-500">mg/dl</span>
+        </span>
+      </div>
     </div>
   );
 }
@@ -65,9 +94,9 @@ export default function GlucoseTrendChart({
   return (
     <section
       aria-label="Month-to-date glucose trend"
-      className="rounded-xl bg-white border border-stone-200 shadow-[0_1px_2px_rgba(23,23,23,0.04)] p-5"
+      className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_10px_rgba(23,23,23,0.03)] p-5"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-stone-100">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-4 border-b border-stone-100">
         <div>
           <h2 className="text-sm font-semibold text-neutral-900">
             Month-to-Date Glucose Trend
@@ -78,13 +107,25 @@ export default function GlucoseTrendChart({
         </div>
 
         {!loading && points.length > 0 && (
-          <div className="flex items-center gap-4 text-xs text-stone-500">
+          <div className="flex items-center gap-4 flex-wrap text-xs text-stone-600">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-2 rounded-xs bg-emerald-100 border border-emerald-200" aria-hidden="true" />
-              70–180 mg/dl target
+              <span
+                className="w-3 h-2 rounded-xs bg-emerald-100 border border-emerald-200"
+                aria-hidden="true"
+              />
+              70–180 target
             </span>
-            <span className="tabular-nums">
-              {points.length} {points.length === 1 ? 'reading' : 'readings'}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-700" aria-hidden="true" />
+              Normal
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true" />
+              Elevated
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-rose-600" aria-hidden="true" />
+              High / Low
             </span>
           </div>
         )}
@@ -106,15 +147,21 @@ export default function GlucoseTrendChart({
       ) : (
         <div className="mt-4 h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <AreaChart
               data={points}
               margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
             >
+              <defs>
+                <linearGradient id="sweetyAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#171717" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="#171717" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
               <ReferenceArea
                 y1={70}
                 y2={180}
                 fill="#ECFDF5"
-                fillOpacity={0.55}
+                fillOpacity={0.6}
               />
               <CartesianGrid stroke="#E7E5E4" strokeDasharray="3 3" vertical={false} />
               <XAxis
@@ -130,26 +177,19 @@ export default function GlucoseTrendChart({
                 axisLine={false}
                 tickLine={false}
               />
-              <ReferenceLine
-                y={70}
-                stroke="#A7F3D0"
-                strokeDasharray="4 4"
-              />
-              <ReferenceLine
-                y={180}
-                stroke="#A7F3D0"
-                strokeDasharray="4 4"
-              />
+              <ReferenceLine y={70} stroke="#A7F3D0" strokeDasharray="4 4" />
+              <ReferenceLine y={180} stroke="#A7F3D0" strokeDasharray="4 4" />
               <Tooltip content={<CustomTooltip />} />
-              <Line
+              <Area
                 type="monotone"
                 dataKey="value"
                 stroke="#171717"
                 strokeWidth={2}
-                dot={{ r: 3, fill: '#171717', strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: '#E11D48', stroke: '#FFFFFF', strokeWidth: 2 }}
+                fill="url(#sweetyAreaFill)"
+                dot={<CustomDot />}
+                activeDot={{ r: 5.5, fill: '#171717', stroke: '#FFFFFF', strokeWidth: 2 }}
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}
