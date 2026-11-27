@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { query } from '../db/index.js';
 import authenticate from '../middleware/auth.js';
+import { getCachedReport, setCachedReport } from '../cache/redis.js';
 import {
   SELECT_READING_COLUMNS,
   SLOT_ORDER_SQL,
@@ -141,6 +142,11 @@ router.get('/', async (req, res, next) => {
   }
 
   try {
+    const cached = await getCachedReport(req.user.id, selectedDate);
+    if (cached) {
+      return res.status(200).json(cached);
+    }
+
     const bounds = buildDateBoundaries(selectedDate);
 
     const [
@@ -159,7 +165,7 @@ router.get('/', async (req, res, next) => {
       fetchSummaryStats(req.user.id, bounds.prevStart, bounds.prevEnd),
     ]);
 
-    return res.status(200).json({
+    const payload = {
       selectedDate,
       daily: {
         dateRangeLabel: bounds.dailyLabel,
@@ -175,7 +181,10 @@ router.get('/', async (req, res, next) => {
         dateRangeLabel: bounds.prevLabel,
         ...prevStats,
       },
-    });
+    };
+
+    await setCachedReport(req.user.id, selectedDate, payload);
+    return res.status(200).json(payload);
   } catch (err) {
     return next(err);
   }

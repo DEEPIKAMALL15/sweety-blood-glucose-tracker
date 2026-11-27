@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import app from '../src/app.js';
 import pool from '../src/db/index.js';
+import { closeRedis } from '../src/cache/redis.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_PATH = path.resolve(__dirname, '../db/schema.sql');
@@ -48,6 +49,7 @@ beforeAll(async () => {
 afterAll(async () => {
   // Clean up only Jest test accounts (ON DELETE CASCADE removes their readings)
   await pool.query("DELETE FROM users WHERE email LIKE 'jest-%@sweety.test'");
+  await closeRedis();
   await pool.end();
 });
 

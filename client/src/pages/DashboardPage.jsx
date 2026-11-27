@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { readingsApi, reportsApi } from '../api/client.js';
 import DailyReadingsList from '../components/DailyReadingsList.jsx';
 import DateSelector from '../components/DateSelector.jsx';
+import GlucoseTrendChart from '../components/GlucoseTrendChart.jsx';
 import Navbar from '../components/Navbar.jsx';
 import ReadingModal from '../components/ReadingModal.jsx';
 import ReportCard from '../components/ReportCard.jsx';
@@ -121,6 +122,12 @@ export default function DashboardPage() {
             loading={loading}
           />
         </section>
+
+        <GlucoseTrendChart
+          chartData={reports?.monthToDate?.chartData || []}
+          dateRangeLabel={reports?.monthToDate?.dateRangeLabel}
+          loading={loading}
+        />
 
         <DailyReadingsList
           readings={dailyReadings}

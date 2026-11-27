@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { query } from '../db/index.js';
 import authenticate from '../middleware/auth.js';
+import { invalidateUserReports } from '../cache/redis.js';
 import {
   VALID_SLOTS,
   SELECT_READING_COLUMNS,
@@ -188,6 +189,7 @@ router.post('/', async (req, res, next) => {
       [req.user.id, validated.reading_date, validated.slot, validated.value]
     );
 
+    await invalidateUserReports(req.user.id);
     return res.status(201).json({ reading: insertResult.rows[0] });
   } catch (err) {
     if (err.code === '23505') {
@@ -252,6 +254,7 @@ router.put('/:id', async (req, res, next) => {
       [validated.reading_date, validated.slot, validated.value, readingId, req.user.id]
     );
 
+    await invalidateUserReports(req.user.id);
     return res.status(200).json({ reading: updateResult.rows[0] });
   } catch (err) {
     if (err.code === '23505') {
@@ -281,6 +284,7 @@ router.delete('/:id', async (req, res, next) => {
       return res.status(404).json({ message: 'Reading not found.' });
     }
 
+    await invalidateUserReports(req.user.id);
     return res.status(200).json({ message: 'Reading deleted.', id: deleteResult.rows[0].id });
   } catch (err) {
     return next(err);
