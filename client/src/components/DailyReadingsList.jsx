@@ -48,7 +48,10 @@ export default function DailyReadingsList({
   const isAtDailyLimit = readings.length >= 4;
 
   return (
-    <section className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_10px_rgba(23,23,23,0.03)] overflow-hidden">
+    <section
+      className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_10px_rgba(23,23,23,0.03)] overflow-hidden animate-fade-up"
+      style={{ animationDelay: '220ms' }}
+    >
       <div className="px-5 py-4 border-b border-stone-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
@@ -61,8 +64,8 @@ export default function DailyReadingsList({
                 <span
                   key={idx}
                   aria-hidden="true"
-                  className={`w-2 h-2 rounded-full transition-colors ${
-                    idx < readings.length ? 'bg-neutral-900' : 'bg-stone-200'
+                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                    idx < readings.length ? 'bg-neutral-900 scale-100' : 'bg-stone-200 scale-90'
                   }`}
                 />
               ))}
@@ -90,7 +93,7 @@ export default function DailyReadingsList({
               ? 'You can add only 4 readings per day.'
               : 'Add a glucose reading'
           }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Add Reading</span>
@@ -102,17 +105,22 @@ export default function DailyReadingsList({
           Loading daily readings…
         </div>
       ) : readings.length === 0 ? (
-        <div className="px-5 py-12 text-center">
+        <div className="px-5 py-10 flex flex-col items-center text-center">
+          <img
+            src="/images/wellness-spot.jpg"
+            alt="Teacup and glucose logbook illustration"
+            className="w-36 h-28 rounded-xl object-cover border border-stone-200/80 mb-4 animate-float-slow"
+          />
           <p className="text-sm font-semibold text-neutral-800">
             No readings recorded for this date
           </p>
-          <p className="mt-1 text-xs text-stone-500 max-w-sm mx-auto">
+          <p className="mt-1 text-xs text-stone-500 max-w-sm">
             Log your morning fasting or post-meal glucose value using the Add Reading button above.
           </p>
         </div>
       ) : (
         <ul className="divide-y divide-stone-100">
-          {readings.map((reading) => {
+          {readings.map((reading, index) => {
             const status = getValueStatus(reading.value);
             const SlotIcon = SLOT_ICONS[reading.slot] || Sun;
             const isDeleting = deletingId === reading.id;
@@ -120,7 +128,8 @@ export default function DailyReadingsList({
             return (
               <li
                 key={reading.id}
-                className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-[#FAF8F5] transition-colors"
+                style={{ animationDelay: `${index * 55}ms` }}
+                className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-[#FAF8F5] transition-colors animate-fade-up"
               >
                 <div className="flex items-center gap-3 flex-wrap">
                   <span

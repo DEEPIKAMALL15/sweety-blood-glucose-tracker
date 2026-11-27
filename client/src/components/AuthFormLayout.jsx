@@ -4,17 +4,17 @@ const HIGHLIGHTS = [
   {
     icon: CalendarCheck2,
     title: 'Four structured daily slots',
-    desc: 'Track fasting, breakfast, lunch, and dinner readings without timezone drift.',
+    desc: 'Fasting, breakfast, lunch, and dinner logs without timezone drift.',
   },
   {
     icon: LineChart,
     title: 'Month-to-date clarity',
-    desc: 'Compare daily averages against your previous month with visual target bands.',
+    desc: 'Track trends with target bands and month-over-month deltas.',
   },
   {
     icon: ShieldCheck,
     title: 'Private by default',
-    desc: 'Your glucose logbook is isolated to your account and backed by PostgreSQL.',
+    desc: 'Isolated to your account and backed by PostgreSQL.',
   },
 ];
 
@@ -22,7 +22,7 @@ export default function AuthFormLayout({ title, subtitle, children, footer }) {
   return (
     <main className="min-h-screen bg-[#F6F3EE] flex items-center justify-center px-4 py-10 sm:py-14">
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-5 animate-fade-up">
           <div className="inline-flex items-center gap-2.5">
             <span
               aria-hidden="true"
@@ -40,17 +40,25 @@ export default function AuthFormLayout({ title, subtitle, children, footer }) {
             </div>
           </div>
 
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900 leading-snug">
-              Calm, accurate daily glucose tracking.
-            </h2>
-            <p className="mt-2.5 text-sm text-stone-600 leading-relaxed">
-              Log your daily readings in seconds, catch post-meal trends early, and
-              review month-over-month progress in one quiet place.
-            </p>
+          <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F4EFE6] p-4 shadow-[0_2px_12px_rgba(23,23,23,0.03)]">
+            <div className="flex items-center gap-4">
+              <img
+                src="/images/auth-wellness.jpg"
+                alt="Minimalist botanical and blood glucose pulse illustration"
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-stone-200/80 shrink-0 animate-float-slow"
+              />
+              <div>
+                <h2 className="text-base sm:text-lg font-semibold tracking-tight text-neutral-900 leading-snug">
+                  Calm, accurate daily glucose tracking.
+                </h2>
+                <p className="mt-1 text-xs text-stone-600 leading-relaxed">
+                  Spot post-meal patterns and review monthly averages in one quiet place.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <ul className="hidden lg:space-y-4 lg:block pt-2">
+          <ul className="hidden lg:space-y-3.5 lg:block pt-1">
             {HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (
@@ -68,7 +76,10 @@ export default function AuthFormLayout({ title, subtitle, children, footer }) {
           </ul>
         </div>
 
-        <div className="lg:col-span-7">
+        <div
+          className="lg:col-span-7 animate-fade-up"
+          style={{ animationDelay: '90ms' }}
+        >
           <section className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_6px_24px_rgba(23,23,23,0.05)] p-6 sm:p-8">
             <h1 className="text-xl font-semibold text-neutral-900 tracking-tight">
               {title}

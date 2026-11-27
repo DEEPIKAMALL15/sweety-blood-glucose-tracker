@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Hash } from 'lucide-react';
+import AnimatedNumber from './AnimatedNumber.jsx';
 
 function getAverageIndicator(avg) {
   if (avg === null || avg === undefined) return null;
@@ -35,13 +36,17 @@ export default function ReportCard({
   report,
   loading = false,
   comparisonDelta = null,
+  delayMs = 0,
 }) {
   const count = report?.count ?? 0;
   const isEmpty = !loading && count === 0;
   const avgIndicator = !loading ? getAverageIndicator(report?.average) : null;
 
   return (
-    <article className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_10px_rgba(23,23,23,0.03)] p-5 flex flex-col justify-between">
+    <article
+      style={{ animationDelay: `${delayMs}ms` }}
+      className="rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_10px_rgba(23,23,23,0.03)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(23,23,23,0.06)] transition-all duration-200 p-5 flex flex-col justify-between animate-fade-up"
+    >
       <div>
         <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-stone-100">
           <div>
@@ -82,7 +87,7 @@ export default function ReportCard({
               </p>
               <div className="mt-1 flex items-baseline justify-between gap-2 flex-wrap">
                 <p className="text-3xl sm:text-[34px] font-bold tracking-tight text-neutral-900 tabular-nums leading-none">
-                  {report.average !== null ? report.average : '—'}
+                  <AnimatedNumber value={report.average} decimals={1} />
                   <span className="ml-1.5 text-xs font-medium text-stone-500">
                     mg/dl
                   </span>
@@ -112,7 +117,7 @@ export default function ReportCard({
                   Highest
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-neutral-900 tabular-nums">
-                  {report.highest ?? '—'}
+                  <AnimatedNumber value={report.highest} decimals={0} />
                   {report.highest !== null && (
                     <span className="ml-0.5 text-[10px] font-normal text-stone-500">
                       mg/dl
@@ -126,7 +131,7 @@ export default function ReportCard({
                   Lowest
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-neutral-900 tabular-nums">
-                  {report.lowest ?? '—'}
+                  <AnimatedNumber value={report.lowest} decimals={0} />
                   {report.lowest !== null && (
                     <span className="ml-0.5 text-[10px] font-normal text-stone-500">
                       mg/dl
@@ -140,7 +145,7 @@ export default function ReportCard({
                   Count
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-neutral-900 tabular-nums">
-                  {count}
+                  <AnimatedNumber value={count} decimals={0} />
                 </dd>
               </div>
             </dl>

@@ -196,7 +196,7 @@ export default function ReadingModal({
         }
       }}
     >
-      <div className="w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-xl p-6">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-xl p-6 animate-modal-pop">
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-stone-100">
           <div>
             <h2
