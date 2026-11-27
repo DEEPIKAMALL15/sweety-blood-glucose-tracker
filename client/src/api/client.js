@@ -57,6 +57,10 @@ export const reportsApi = {
 
 export const readingsApi = {
   getReadings: (params) => api.get('/readings', { params }).then((r) => r.data),
+  createReading: (payload) => api.post('/readings', payload).then((r) => r.data),
+  updateReading: (id, payload) =>
+    api.put(`/readings/${id}`, payload).then((r) => r.data),
+  deleteReading: (id) => api.delete(`/readings/${id}`).then((r) => r.data),
 };
 
 export default api;

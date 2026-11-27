@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { reportsApi } from '../api/client.js';
+import { readingsApi, reportsApi } from '../api/client.js';
 import DailyReadingsList from '../components/DailyReadingsList.jsx';
 import DateSelector from '../components/DateSelector.jsx';
 import Navbar from '../components/Navbar.jsx';
+import ReadingModal from '../components/ReadingModal.jsx';
 import ReportCard from '../components/ReportCard.jsx';
 import { getTodayDateString } from '../utils/date.js';
 
@@ -11,6 +12,10 @@ export default function DashboardPage() {
   const [reports, setReports] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingReading, setEditingReading] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const loadReports = useCallback(async (date) => {
     setLoading(true);
@@ -32,6 +37,46 @@ export default function DashboardPage() {
   useEffect(() => {
     loadReports(selectedDate);
   }, [selectedDate, loadReports]);
+
+  function handleOpenAdd() {
+    setEditingReading(null);
+    setIsModalOpen(true);
+  }
+
+  function handleOpenEdit(reading) {
+    setEditingReading(reading);
+    setIsModalOpen(true);
+  }
+
+  function handleCloseModal() {
+    setIsModalOpen(false);
+    setEditingReading(null);
+  }
+
+  async function handleModalSuccess() {
+    setIsModalOpen(false);
+    setEditingReading(null);
+    await loadReports(selectedDate);
+  }
+
+  async function handleDelete(reading) {
+    setDeletingId(reading.id);
+    setError('');
+    try {
+      await readingsApi.deleteReading(reading.id);
+      await loadReports(selectedDate);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        'Failed to delete reading.';
+      setError(msg);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  const dailyReadings = reports?.daily?.readings || [];
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-neutral-900">
@@ -78,11 +123,24 @@ export default function DashboardPage() {
         </section>
 
         <DailyReadingsList
-          readings={reports?.daily?.readings || []}
+          readings={dailyReadings}
           dateLabel={reports?.daily?.dateRangeLabel}
           loading={loading}
+          deletingId={deletingId}
+          onAddClick={handleOpenAdd}
+          onEditClick={handleOpenEdit}
+          onDeleteClick={handleDelete}
         />
       </main>
+
+      <ReadingModal
+        isOpen={isModalOpen}
+        selectedDate={selectedDate}
+        selectedDateReadings={dailyReadings}
+        editingReading={editingReading}
+        onClose={handleCloseModal}
+        onSuccess={handleModalSuccess}
+      />
     </div>
   );
 }
