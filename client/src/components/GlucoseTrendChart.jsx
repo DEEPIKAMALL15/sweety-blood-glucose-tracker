@@ -2,6 +2,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -36,7 +37,7 @@ function CustomTooltip({ active, payload }) {
 
   const point = payload[0].payload;
   return (
-    <div className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs shadow-sm">
+    <div className="rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-xs shadow-sm">
       <p className="font-semibold text-neutral-900 tabular-nums">
         {formatDisplayDate(point.reading_date)}
       </p>
@@ -64,7 +65,7 @@ export default function GlucoseTrendChart({
   return (
     <section
       aria-label="Month-to-date glucose trend"
-      className="rounded-xl bg-white border border-stone-200 p-5"
+      className="rounded-xl bg-white border border-stone-200 shadow-[0_1px_2px_rgba(23,23,23,0.04)] p-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-stone-100">
         <div>
@@ -75,10 +76,17 @@ export default function GlucoseTrendChart({
             {dateRangeLabel || 'Current month'}
           </p>
         </div>
+
         {!loading && points.length > 0 && (
-          <p className="text-xs text-stone-500 tabular-nums">
-            {points.length} {points.length === 1 ? 'reading' : 'readings'} plotted
-          </p>
+          <div className="flex items-center gap-4 text-xs text-stone-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-2 rounded-xs bg-emerald-100 border border-emerald-200" aria-hidden="true" />
+              70–180 mg/dl target
+            </span>
+            <span className="tabular-nums">
+              {points.length} {points.length === 1 ? 'reading' : 'readings'}
+            </span>
+          </div>
         )}
       </div>
 
@@ -102,6 +110,12 @@ export default function GlucoseTrendChart({
               data={points}
               margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
             >
+              <ReferenceArea
+                y1={70}
+                y2={180}
+                fill="#ECFDF5"
+                fillOpacity={0.55}
+              />
               <CartesianGrid stroke="#E7E5E4" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="shortDate"
@@ -118,12 +132,12 @@ export default function GlucoseTrendChart({
               />
               <ReferenceLine
                 y={70}
-                stroke="#D6D3D1"
+                stroke="#A7F3D0"
                 strokeDasharray="4 4"
               />
               <ReferenceLine
                 y={180}
-                stroke="#D6D3D1"
+                stroke="#A7F3D0"
                 strokeDasharray="4 4"
               />
               <Tooltip content={<CustomTooltip />} />
